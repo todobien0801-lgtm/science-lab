@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초등 5-1 과학: 용해와 용액 가상 실험실</title>
+    <!-- Tailwind CSS for UI, Lucide Icons for icon pack -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&display=swap');
+        .font-game { font-family: 'Jua', sans-serif; }
+        .font-hand { font-family: 'Nanum Pen Script', cursive; }
+        
+        /* 칠판 & 실험실 빈티지 스타일 */
+        .wood-border {
+            border: 12px solid #5c4033;
+            border-radius: 8px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 10px 20px rgba(0,0,0,0.5);
+        }
+        
+        /* 유체 애니메이션 */
+        @keyframes ripple {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-3px) scaleY(1.02); }
+        }
+        .liquid-wave {
+            animation: ripple 3s ease-in-out infinite;
+        }
+        
+        /* 회전 교반 애니메이션 */
+        @keyframes spin-stir {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .stir-effect {
+            animation: spin-stir 1.5s linear infinite;
+        }
+
+        /* 눈 내리는 애니메이션 (염화 암모늄) */
+        @keyframes snow {
+            0% { transform: translateY(-50px) translateX(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(100px) translateX(15px); opacity: 0; }
+        }
+        .snow-particle {
+            animation: snow 2s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-gray-100 font-game min-h-screen p-2 md:p-6 flex flex-col justify-between">
+
+    <!-- HEADER / DASHBOARD -->
+    <header class="bg-slate-800 border-4 border-slate-700 rounded-xl p-4 mb-4 flex flex-wrap justify-between items-center shadow-lg gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="bg-amber-500 text-slate-900 px-2 py-0.5 rounded text-sm">초등 5-1 과학</span>
+                <span class="text-xs text-amber-400">3단원. 용해와 용액</span>
+            </div>
+            <h1 class="text-xl md:text-2xl text-amber-300 flex items-center gap-2 mt-1">
+                🧪 가상 과학 실험실 & 퀴즈
+            </h1>
+        </div>
+        
+        <!-- 미션 진행 현황 -->
+        <div class="flex flex-wrap gap-2 items-center" id="station-progress-container">
+            <span class="text-xs md:text-sm text-gray-300">실험 완료:</span>
+            <!-- 스테이션 도장 아이콘들 -->
+            <div class="flex gap-1.5" id="progress-badges">
+                <!-- JS가 배지들을 생성합니다 -->
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN LAB CONTENT -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        
+        <!-- 1. LEFT PANEL: STATION NAVIGATION & BRIEF (3 cols) -->
+        <section class="lg:col-span-3 bg-slate-800/80 rounded-2xl p-4 border-4 border-slate-700 flex flex-col gap-3 justify-between">
+            <div>
+                <h2 class="text-lg text-amber-300 border-b border-slate-700 pb-2 mb-3 flex items-center gap-2">
+                    <i data-lucide="map-pin" class="text-red-400 w-5 h-5 animate-bounce"></i> 실험 장소 선택
+                </h2>
+                
+                <div class="flex flex-col gap-2.5" id="station-buttons-list">
+                    <!-- JS에서 5개 스테이션 생성 -->
+                </div>
+            </div>
+            
+            <!-- 실험 노트 팁 -->
+            <div class="bg-amber-950/40 border-2 border-amber-800/60 rounded-xl p-3 text-xs text-amber-200 mt-4">
+                <div class="flex items-center gap-1.5 font-bold mb-1">
+                    <i data-lucide="notebook-tabs" class="w-4 h-4 text-amber-400"></i>
+                    <span>오늘의 실험 목표</span>
+                </div>
+                <p id="station-objective-text" class="leading-relaxed">
+                    실험 기구를 직접 만지며 과학의 원리를 발견하고, 퀴즈를 모두 맞춰 우수 실험가 도장을 획득하세요!
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. CENTER PANEL: INTERACTIVE LAB BENCH (5 cols) -->
+        <section class="lg:col-span-5 bg-slate-950 wood-border p-4 flex flex-col justify-between min-h-[420px] relative overflow-hidden">
+            <!-- 칠판/실험대 상단 배너 -->
+            <div class="flex justify-between items-center border-b-2 border-dashed border-emerald-900 pb-2 z-10">
+                <span class="text-xs text-emerald-400 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    실시간 실험대
+                </span>
+                <span class="text-sm text-amber-200" id="current-station-title">실험 장소를 먼저 선택하세요</span>
+            </div>
+
+            <!-- 대형 실험 시뮬레이터 공간 -->
+            <div class="flex-1 flex flex-col items-center justify-center py-6 relative" id="lab-workbench-screen">
+                <!-- JS가 활성화된 스테이션에 따라 가상 실험도구를 렌더링함 -->
+                <div class="text-center text-slate-500 flex flex-col items-center gap-2">
+                    <i data-lucide="beaker" class="w-16 h-16 animate-pulse"></i>
+                    <p>왼쪽에서 실험 장소를 고르고<br>직접 원리를 실험해 보세요!</p>
+                </div>
+            </div>
+
+            <!-- 시뮬레이터 하단 콘트롤바 -->
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800 z-10 flex flex-col gap-2 text-xs" id="lab-controls-panel">
+                <span class="text-gray-400 text-center">기구나 물질을 눌러서 상호작용해 보세요!</span>
+            </div>
+        </section>
+
+        <!-- 3. RIGHT PANEL: SCIENCE QUIZ (4 cols) -->
+        <section class="lg:col-span-4 bg-slate-800/80 rounded-2xl p-4 border-4 border-slate-700 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center border-b border-slate-700 pb-2 mb-3">
+                    <h2 class="text-lg text-emerald-400 flex items-center gap-2">
+                        <i data-lucide="help-circle" class="w-5 h-5 text-emerald-400"></i> 미션 확인 퀴즈
+                    </h2>
+                    <span class="bg-slate-700 text-xs px-2 py-0.5 rounded" id="quiz-question-number">0 / 0</span>
+                </div>
+
+                <!-- 퀴즈 본문 -->
+                <div id="quiz-content-area" class="space-y-4">
+                    <!-- 대기 중 혹은 퀴즈 진행 상태 -->
+                    <div class="text-center py-12 text-slate-500">
+                        <i data-lucide="lock" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+                        <p>실험 장소를 선택해야<br>연계 퀴즈가 활성화됩니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 퀴즈 진행 피드백 또는 결과 확인 -->
+            <div id="quiz-footer-area" class="mt-4 pt-3 border-t border-slate-700 flex justify-between items-center text-xs">
+                <span class="text-gray-400">점수: <strong id="current-points-display" class="text-amber-400">0점</strong></span>
+                <span class="text-gray-400">오답: <strong id="wrong-count-display" class="text-red-400">0개</strong></span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RESULT MODAL -->
+    <div id="result-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-800 border-4 border-amber-500 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative overflow-hidden">
+            <!-- 축하 데코 -->
+            <div class="absolute -top-10 -left-10 w-32 h-32 bg-amber-500/10 rounded-full blur-xl"></div>
+            <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-emerald-500/10 rounded-full blur-xl"></div>
+
+            <div class="text-center space-y-4">
+                <div class="inline-flex p-4 bg-amber-500/20 text-amber-400 rounded-full text-5xl">
+                    🏆
+                </div>
+                <h3 class="text-2xl text-amber-300 font-game">용해와 용액 대마스터 탄생!</h3>
+                <p class="text-gray-300 text-sm leading-relaxed">
+                    모든 가상 실험을 정복하고 퀴즈 도장을 획득했습니다.<br>
+                    대단해요! 당신은 훌륭한 꼬마 과학자입니다.
+                </p>
+
+                <!-- 최종 성적 -->
+                <div class="bg-slate-900 p-4 rounded-2xl grid grid-cols-2 gap-4 border border-slate-700">
+                    <div>
+                        <span class="text-xs text-gray-400 block">최종 획득 점수</span>
+                        <span class="text-2xl text-amber-400" id="final-score">0점</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-400 block">클리어 퀴즈 수</span>
+                        <span class="text-2xl text-emerald-400" id="final-solved">0/0</span>
+                    </div>
+                </div>
+
+                <!-- 오답이 있다면 -->
+                <div id="incorrect-quiz-review" class="hidden text-left bg-red-950/30 border border-red-900/50 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2">
+                    <p class="text-xs font-bold text-red-400">📝 틀린 문제들 (복습용):</p>
+                    <ul id="incorrect-list-container" class="text-xs text-gray-300 space-y-1 list-disc list-inside"></ul>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button onclick="location.reload()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl transition duration-150">
+                        처음부터 다시하기
+                    </button>
+                    <button onclick="closeResultModal()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-gray-200 font-bold py-3 rounded-xl transition">
+                        닫기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI & GAME DATA / SCRIPT -->
+    <script>
+        // 5개 스테이션의 학습 데이터 및 퀴즈 구성
+        const STATIONS = [
+            {
+                id: "st_observe",
+                name: "1. 용해 현상 관찰실",
+                icon: "eye",
+                objective: "물에 여러 가지 물질(소금, 모래, 밀가루, 미숫가루)을 넣었을 때 나타나는 겉보기 변화와 녹는(용해) 물질과 녹지 않는 물질의 차이를 확인하세요.",
+                controls_tip: "용기 속의 물질을 저어서 녹여보고, '검은색 종이'를 뒤에 대어 완전히 녹았는지(용액인지) 확인해 보세요.",
+                quiz: [
+                    {
+                        q: "소금이나 설탕처럼 다른 물질에 녹는 물질을 무엇이라고 할까요?",
+                        choices: ["용매", "용질", "용해", "용액"],
+                        answer: 1, // index of "용질"
+                        hint: "소금이나 설탕 등 '녹는 물질'은 '용질'이라고 부릅니다. (녹이는 물질은 용매)"
+                    },
+                    {
+                        q: "다음 중 물에 넣었을 때 완전히 '용해(녹아 섞임)'되어 투명하게 변하는 물질은 무엇일까요?",
+                        choices: ["모래", "밀가루", "소금", "미숫가루"],
+                        answer: 2,
+                        hint: "소금은 물속에서 입자가 작아져 보이지 않고 완전히 골고루 섞여 투명해집니다(용해)."
+                    },
+                    {
+                        q: "물질이 완전히 녹았는지(용액인지) 검사하는 방법으로 알맞지 않은 것은 무엇인가요?",
+                        choices: [
+                            "5분간 그대로 둔 후 뜨거나 가라앉는 물질이 없는지 확인한다.",
+                            "유리병 뒤에 검은색 종이를 대고 눈에 보이는 알갱이가 없는지 확인한다.",
+                            "거름종이에 걸렀을 때 위에 걸러지는 물질이 없어야 한다.",
+                            "맛을 보고 짠맛이나 단맛이 전혀 안 나면 완전히 녹은 것이다."
+                        ],
+                        answer: 3,
+                        hint: "맛이 나는 용질이 녹은 경우(예: 소금물) 맛은 계속 남아있으므로 맛이 안 나는 것은 잘못된 검사 방법입니다."
+                    }
+                ]
+            },
+            {
+                id: "st_weight",
+                name: "2. 용해 전후 무게 측정실",
+                icon: "scale",
+                objective: "물에 물질을 녹이기 전의 무게 합과 녹인 후의 무게를 전자저울로 정밀하게 재어보며, 용질이 사라진 것인지 확인해 봅니다.",
+                controls_tip: "저울 위의 각설탕과 물을 합쳐보고, 물에 넣어 녹인 후(용해 후) 무게 변화를 확인해 보세요. 빈 접시는 옆으로 치워야 합니다.",
+                quiz: [
+                    {
+                        q: "물 345g에 소금 35g을 완전히 녹였습니다. 완성된 소금물의 무게는 몇 g이 될까요?",
+                        choices: ["345g", "380g", "35g", "310g"],
+                        answer: 1,
+                        hint: "용해 전 물(345g)과 소금(35g)의 무게 합은 용해 후 소금물의 무게(380g)와 항상 같습니다. 질량 보존의 법칙!"
+                    },
+                    {
+                        q: "각설탕이 물에 녹아 보이지 않게 되면 무게가 줄어든 것처럼 느껴집니다. 그 까닭은 무엇일까요?",
+                        choices: [
+                            "각설탕의 성분이 모두 공기 중으로 날아갔기 때문",
+                            "각설탕이 완전히 사라져 없어졌기 때문",
+                            "각설탕이 작게 부서져 물속에 골고루 섞여 있을 뿐, 무게는 그대로이기 때문",
+                            "물과 섞이면서 밀도가 작아졌기 때문"
+                        ],
+                        answer: 2,
+                        hint: "용질은 없어지는 게 아니라 아주 미세하게 쪼개져 물속에 골고루 흩어지므로(용해), 존재와 무게는 그대로 유지됩니다."
+                    },
+                    {
+                        q: "용해 전과 후의 무게를 측정할 때, 비커와 함께 사용했던 '페트리 접시(또는 종이)'의 무게를 잴 때 빠
